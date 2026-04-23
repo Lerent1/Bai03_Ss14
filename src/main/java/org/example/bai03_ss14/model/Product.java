@@ -8,10 +8,10 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "product")
-@Getter
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Getter
+@Setter
 public class Product {
 
     @Id
