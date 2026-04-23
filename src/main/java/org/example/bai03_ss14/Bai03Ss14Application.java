@@ -2,35 +2,43 @@ package org.example.bai03_ss14;
 
 import lombok.RequiredArgsConstructor;
 import org.example.bai03_ss14.model.Product;
-import org.example.bai03_ss14.repository.ProductRepository;
-import org.example.bai03_ss14.service.FlashSaleService;
+import org.example.bai03_ss14.service.OrderService;
+import org.example.bai03_ss14.service.ProductService;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
 @RequiredArgsConstructor
 public class Bai03Ss14Application {
+
+    private final ProductService productService;
 
     public static void main(String[] args) {
         SpringApplication.run(Bai03Ss14Application.class, args);
     }
 
     @Bean
-    CommandLineRunner run(ProductRepository productRepository, FlashSaleService flashSaleService) {
+    CommandLineRunner initData() {
+        return args -> {
+            productService.save(new Product("Laptop", 10));
+            productService.save(new Product("Phone", 5));
+        };
+    }
+
+    @Bean
+    CommandLineRunner testConcurrency(OrderService service) {
         return args -> {
 
-            Product product = new Product("iPhone 15", 5);
-            productRepository.save(product);
+            Runnable task = () -> {
+                String result = service.buyProduct(1L);
+                System.out.println(Thread.currentThread().getName() + ": " + result);
+            };
 
-            for (int i = 1; i <= 10; i++) {
-                new Thread(() -> {
-                    flashSaleService.buyProduct(product.getId(), 1);
-                }, "User-" + i).start();
+            for (int i = 0; i < 10; i++) {
+                new Thread(task).start();
             }
-
-            Thread.sleep(5000);
         };
     }
 }
